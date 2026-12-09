@@ -17,7 +17,10 @@ function defaultConsent(){
     wait_for_update:500
   });
 }
-defaultConsent();
+if(!window.cclockConsentDefaults){
+  defaultConsent();
+  window.cclockConsentDefaults=true;
+}
 
 function loadAnalytics(){
   if (!['cclock.eu', 'www.cclock.eu'].includes(window.location.hostname)) return;
