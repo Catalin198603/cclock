@@ -2,6 +2,8 @@
 const KEY='cclock_consent_v1';
 const GA='G-58B9TLL9QE';
 let gaLoaded=false;
+const DISABLE='ga-disable-'+GA;
+window[DISABLE]=true;
 
 window.dataLayer=window.dataLayer||[];
 window.gtag=window.gtag||function(){dataLayer.push(arguments)};
@@ -15,32 +17,35 @@ function defaultConsent(){
     wait_for_update:500
   });
 }
-defaultConsent();
+if(!window.cclockConsentDefaults){
+  defaultConsent();
+  window.cclockConsentDefaults=true;
+}
 
 function loadAnalytics(){
   if (!['cclock.eu', 'www.cclock.eu'].includes(window.location.hostname)) return;
+  window[DISABLE]=false;
+  gtag('consent','update',{analytics_storage:'granted'});
   if(gaLoaded)return;
   gaLoaded=true;
-  gtag('consent','update',{
-    analytics_storage:'granted',
-    ad_storage:'denied',
-    ad_user_data:'denied',
-    ad_personalization:'denied'
-  });
   const s=document.createElement('script');
   s.async=true;
   s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA);
   document.head.appendChild(s);
   gtag('js',new Date());
-  gtag('config',GA,{anonymize_ip:true});
+  gtag('config',GA,{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});
 }
 function denyAnalytics(){
-  gtag('consent','update',{
-    analytics_storage:'denied',
-    ad_storage:'denied',
-    ad_user_data:'denied',
-    ad_personalization:'denied'
-  });
+  window[DISABLE]=true;
+  gtag('consent','update',{analytics_storage:'denied'});
+  // Remove accessible first-party Analytics cookies on withdrawal.
+  for(const item of document.cookie.split(';')){
+    const name=item.split('=')[0].trim();
+    if(!/^_ga(?:_|$)/.test(name))continue;
+    for(const domain of ['',location.hostname,'.cclock.eu']){
+      document.cookie=name+'=; Max-Age=0; Path=/; SameSite=Lax'+(domain?'; Domain='+domain:'');
+    }
+  }
 }
 function read(){
   try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}
