@@ -833,7 +833,16 @@ body:not(.analog-mode) #clock .hero-content > .eyebrow {
 .locale-options a{display:block;color:var(--text);padding:10px 12px;text-decoration:none;border-radius:6px;white-space:nowrap}.locale-options a:hover,.locale-options a:focus-visible{background:var(--panel2)}.locale-options a[aria-current]{color:var(--orange)}
 .topbar{gap:12px}.topbar .main-nav{min-width:0}.topbar .nav-link{text-decoration:none}
 @media(min-width:901px) and (max-width:1250px){.topbar .main-nav{display:none}}
-@media(max-width:560px){.topbar > .brand{grid-column:1/4!important}.topbar .locale-switch{grid-row:1;grid-column:4;justify-self:stretch}.locale-switch summary{min-height:36px;padding:0 4px}}
+@media(max-width:560px){
+.topbar:has(.timer-menu)>.brand{grid-row:1;grid-column:1/3!important;min-width:0}
+.topbar:has(.timer-menu)>.main-nav{grid-row:1;grid-column:3/4!important;justify-self:stretch;min-width:0;width:100%}
+.topbar:has(.timer-menu) .timer-menu{width:100%;min-width:0}
+.topbar:has(.timer-menu) .timer-menu summary{width:100%;box-sizing:border-box;text-align:center;white-space:nowrap;font-size:12px;padding:7px 2px!important}
+.topbar .locale-switch{grid-row:1;grid-column:4/5!important;justify-self:stretch;min-width:0}
+.locale-switch summary{min-height:36px;padding:0 4px;box-sizing:border-box}
+.topbar #cclock-share{grid-row:1;grid-column:5/6!important;justify-self:end}
+}
+.tool-grid .tool-card{text-decoration:none}
 </style></head>
 <body>
 <header class="topbar">
