@@ -51,7 +51,7 @@ let added=[];try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');
 let is24=true;
 const grid=document.getElementById('city-grid'),modal=document.getElementById('city-modal'),search=document.getElementById('city-search'),choice=document.getElementById('city-choice');
 function saveCities(){try{localStorage.setItem(storageKey,JSON.stringify(added))}catch(e){}}
-const localizedNames={"New York":"Nueva York","Mexico City":"Ciudad de México","London":"Londres","Lisbon":"Lisboa","Paris":"París","Berlin":"Berlín","Rome":"Roma","Vienna":"Viena","Zurich":"Zúrich","Stockholm":"Estocolmo","Athens":"Atenas","Bucharest":"Bucarest","Istanbul":"Estambul","Cairo":"El Cairo","Dubai":"Dubái","Riyadh":"Riad","Jerusalem":"Jerusalén","Singapore":"Singapur","Beijing":"Pekín","Seoul":"Seúl","Tokyo":"Tokio","Brussels":"Bruselas","Prague":"Praga","Warsaw":"Varsovia","Copenhagen":"Copenhague","Munich":"Múnich","Moscow":"Moscú","Cape Town":"Ciudad del Cabo","Edinburgh":"Edimburgo","Montreal":"Montreal"};const cityLabel=name=>localizedNames[name]||name;
+const localizedNames={"New York":"Nueva York","Mexico City":"Ciudad de México","London":"Londres","Lisbon":"Lisboa","Paris":"París","Berlin":"Berlín","Rome":"Roma","Vienna":"Viena","Zurich":"Zúrich","Stockholm":"Estocolmo","Athens":"Atenas","Bucharest":"Bucarest","Istanbul":"Estambul","Cairo":"El Cairo","Dubai":"Dubái","Riyadh":"Riad","Jerusalem":"Jerusalén","Singapore":"Singapur","Beijing":"Pekín","Seoul":"Seúl","Tokyo":"Tokio","Brussels":"Bruselas","Prague":"Praga","Warsaw":"Varsovia","Copenhagen":"Copenhague","Munich":"Múnich","Moscow":"Moscú","Cape Town":"Ciudad del Cabo","Edinburgh":"Edimburgo","Montreal":"Montreal"};Object.assign(localizedNames,{"Amsterdam":"Ámsterdam","Helsinki":"Helsinki","Johannesburg":"Johannesburgo","Taipei":"Taipéi","Sydney":"Sídney","Washington DC":"Washington D. C.","Rio de Janeiro":"Río de Janeiro","Addis Ababa":"Adís Abeba","Tehran":"Teherán","Karachi":"Karachi","Kathmandu":"Katmandú","Hanoi":"Hanói","Ho Chi Minh City":"Ciudad Ho Chi Minh","Port Moresby":"Puerto Moresby","Kyiv":"Kiev","Belgrade":"Belgrado","Fiji":"Fiyi","Yangon":"Rangún"});const cityLabel=name=>localizedNames[name]||name;
 function renderCities(){
  grid.replaceChildren();
  [...cities,...added].forEach(([city,tz],index)=>{
@@ -67,8 +67,8 @@ function renderCities(){
 }
 function update(){const now=new Date();document.querySelectorAll('.city-clock').forEach(el=>{try{el.querySelector('time').textContent=now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:!is24,timeZone:el.dataset.tz})}catch(e){el.querySelector('time').textContent='--:--:--'}})}
 function filterCities(){
- const q=search.value.trim().toLocaleLowerCase();choice.replaceChildren();
- catalog.filter(([name,tz])=>(cityLabel(name)+' '+name+' '+tz.replaceAll('_',' ')).toLocaleLowerCase().includes(q)&&!added.some(x=>x[0]===name&&x[1]===tz)).slice(0,100).forEach(([name,tz])=>{const option=document.createElement('option');option.value=name+'|'+tz;option.textContent=cityLabel(name)+' — '+tz.replaceAll('_',' ');choice.append(option)});
+ const q=search.value.trim().toLocaleLowerCase('es');choice.replaceChildren();
+ catalog.filter(([name,tz])=>(cityLabel(name)+' '+name+' '+tz.replaceAll('_',' ')).toLocaleLowerCase('es').includes(q)&&!added.some(x=>x[0]===name&&x[1]===tz)).slice(0,100).forEach(([name,tz])=>{const option=document.createElement('option');option.value=name+'|'+tz;option.textContent=cityLabel(name)+' — '+tz.replaceAll('_',' ');choice.append(option)});
  if(choice.options.length)choice.selectedIndex=0;
  document.getElementById('city-confirm').disabled=!choice.options.length;
 }
