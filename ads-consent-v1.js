@@ -19,7 +19,7 @@ function addLink(){
  p.style.textAlign='center';
  const link=document.createElement('button');
  link.type='button';
- link.textContent='Advertising privacy settings';
+ link.textContent=({de:'Datenschutzeinstellungen für Werbung',es:'Configuración de privacidad publicitaria'}[document.documentElement.lang]||'Advertising privacy settings');
  link.style.cssText='font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px';
  link.hidden=true;
  link.onclick=()=>{if(typeof window.googlefc.showRevocationMessage==='function')window.googlefc.showRevocationMessage();};
