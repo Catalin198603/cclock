@@ -16,7 +16,7 @@ function ensureShell(){
 
   frame=document.createElement('iframe');
   frame.id='fullscreen-app-frame';
-  frame.title=({de:"cClock im Vollbild",es:"cClock en pantalla completa"}[document.documentElement.lang]||"cClock fullscreen app");
+  frame.title=({de:"cClock im Vollbild",es:"cClock en pantalla completa",pt:"cClock em tela cheia"}[document.documentElement.lang]||"cClock fullscreen app");
   frame.setAttribute('allow','fullscreen');
   shell.appendChild(frame);
   document.body.appendChild(shell);
