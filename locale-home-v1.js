@@ -3,6 +3,8 @@ let is24Hour=true,soundOn=true;const UI_KEY='cclock_ui_prefs_v1';let uiPrefs={};
 const alarmSound=$('alarm-sound');
 const clockDisplay=$('clock-display'),dateDisplay=$('date-display'),timezoneDisplay=$('timezone-display');
 const dateFormatter=new Intl.DateTimeFormat(window.cclockLocale?.locale||'en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const useCompactPortugueseDate=()=>document.documentElement.lang==='pt'&&window.matchMedia('(max-width:760px)').matches;
+const compactPortugueseDateFormatter=new Intl.DateTimeFormat('pt-BR',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
 const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone.replace('_',' ');
 let lastDate='';
 function updateClock(){
@@ -27,8 +29,9 @@ function updateClock(){
   if(period.textContent!==suffix.trim())period.textContent=suffix.trim();
   period.hidden=is24Hour;
   clockDisplay.classList.toggle('clock-12h',!is24Hour);
-  const dateKey=now.toDateString();
-  if(dateKey!==lastDate){dateDisplay.textContent=dateFormatter.format(now);lastDate=dateKey}
+  const compactDate=useCompactPortugueseDate();
+  const dateKey=now.toDateString()+'|'+compactDate;
+  if(dateKey!==lastDate){dateDisplay.textContent=(compactDate?compactPortugueseDateFormatter:dateFormatter).format(now);lastDate=dateKey}
 }
 timezoneDisplay.textContent=timezone;
 if(uiPrefs.theme==='light')document.body.classList.add('light');

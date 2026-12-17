@@ -844,7 +844,20 @@ body:not(.analog-mode) #clock .hero-content > .eyebrow {
 }
 .tool-grid .tool-card{text-decoration:none}
 @media (min-width:1251px){.topbar .nav-link{padding-left:7px;padding-right:7px;white-space:nowrap}}
-@media(max-width:560px){.hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.hero-actions button{margin:0}}
+/* Keep Portuguese date, clock and controls centered on narrow mobile screens. */
+@media(max-width:760px){
+  #clock .hero-content{text-align:center}
+  #clock .date-display:not([hidden]){max-width:100%;width:100%;box-sizing:border-box;padding-inline:12px;text-align:center;line-height:1.35;font-size:clamp(14px,4.2vw,19px);text-wrap:balance}
+  #clock .timezone-display{max-width:100%;padding-inline:10px;text-align:center;overflow-wrap:anywhere;font-size:clamp(13px,3.8vw,16px)}
+  #clock .eyebrow{max-width:100%;padding-inline:12px;text-align:center;line-height:1.35;font-size:clamp(10px,2.9vw,12px);letter-spacing:1.6px}
+}
+@media(max-width:560px){
+  #clock .hero-content{padding-inline:10px}
+  #clock .date-display:not([hidden]){margin-top:14px}
+  body.analog-mode #clock .date-display:not([hidden]){font-size:clamp(14px,4.2vw,19px);white-space:normal;margin:0!important}
+  .hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:100%}
+  .hero-actions button{margin:0;min-height:44px;padding:10px 12px;font-size:clamp(12px,3.6vw,15px)}
+}
 </style><link rel="stylesheet" href="/home-discovery-v1.css"><link rel="alternate" hreflang="en" href="https://cclock.eu/"><link rel="alternate" hreflang="de" href="https://cclock.eu/de/"><link rel="alternate" hreflang="es" href="https://cclock.eu/es/">
 <link rel="alternate" hreflang="fr" href="https://cclock.eu/fr/"><link rel="alternate" hreflang="pt" href="https://cclock.eu/pt/"><link rel="alternate" hreflang="x-default" href="https://cclock.eu/"></head>
 <body>
