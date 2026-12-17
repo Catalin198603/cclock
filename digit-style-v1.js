@@ -8,8 +8,9 @@ const apply=()=>{
   document.body.classList.toggle('digital-digits',digital);
   btn.setAttribute('aria-pressed',String(digital));
   btn.textContent='DIGI';
-  btn.title=digital?'Use standard digits':'Use digital digits';
-  btn.setAttribute('aria-label',digital?'Use standard digit style':'Use digital digit style');
+  const fr=document.documentElement.lang==='fr';
+  btn.title=fr?(digital?'Utiliser les chiffres classiques':'Utiliser les chiffres numériques'):(digital?'Use standard digits':'Use digital digits');
+  btn.setAttribute('aria-label',fr?(digital?'Utiliser les chiffres classiques':'Utiliser les chiffres numériques'):(digital?'Use standard digit style':'Use digital digit style'));
 };
 btn.addEventListener('click',()=>{
   digital=!digital;

@@ -18,7 +18,7 @@ function bindThemeToggle(){
   const btn=document.getElementById('theme-toggle');
   if(!btn)return;
   btn.textContent=document.body.classList.contains('light')?'☀':'☾';
-  btn.setAttribute('aria-label',({de:"Farbschema wechseln",es:"Cambiar tema"}[document.documentElement.lang]||"Toggle theme"));
+  btn.setAttribute('aria-label',({de:"Farbschema wechseln",es:"Cambiar tema",fr:"Changer le thème"}[document.documentElement.lang]||"Toggle theme"));
   btn.onclick=()=>{
     const light=document.body.classList.toggle('light');
     btn.textContent=light?'☀':'☾';
