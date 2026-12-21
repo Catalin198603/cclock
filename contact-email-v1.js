@@ -1,0 +1,1 @@
+(()=>{'use strict';const f=document.getElementById('email-form');if(!f)return;f.addEventListener('submit',e=>{e.preventDefault();const s=document.getElementById('subject').value.trim(), m=document.getElementById('message').value.trim();if(s&&m)window.location.href='mailto:cclock.eu@gmail.com?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(m);});})();
