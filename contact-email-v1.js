@@ -15,7 +15,7 @@ function compose(){
   if(!s){subject.reportValidity();announce("invalid");return;}
   if(!m){message.reportValidity();announce("invalid");return;}
   const reply=mode==='direct'&&email.value.trim()?email.value.trim()+'\n\n':'';
-  window.location.href='mailto:cclock.eu@gmail.com?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(reply+m);
+  window.location.href='mailto:contact@cclock.eu?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(reply+m);
 }
 fallback.onclick=compose;
 function refresh(){

@@ -1,4 +1,4 @@
-const DESTINATION = "cclock.eu@gmail.com";
+const DESTINATION = "contact@cclock.eu";
 const SENDER = "contact@cclock.eu";
 const MAX_BODY_BYTES = 24000;
 const langSet = new Set(["en", "de", "es", "fr", "pt"]);
