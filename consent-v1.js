@@ -4,6 +4,7 @@ const localeCopy={"de":{"Privacy choices":"Datenschutzauswahl","Your privacy cho
 const KEY='cclock_consent_v1';
 const GA='G-58B9TLL9QE';
 let gaLoaded=false;
+let sessionChoice=null;
 const DISABLE='ga-disable-'+GA;
 window[DISABLE]=true;
 
@@ -50,10 +51,11 @@ function denyAnalytics(){
   }
 }
 function read(){
-  try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}
+  try{return sessionChoice??JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return sessionChoice}
 }
 function save(analytics){
-  try{localStorage.setItem(KEY,JSON.stringify({analytics:!!analytics,ts:Date.now(),version:1}))}catch(e){}
+  sessionChoice={analytics:!!analytics,ts:Date.now(),version:1};
+  try{localStorage.setItem(KEY,JSON.stringify(sessionChoice))}catch(e){}
   analytics?loadAnalytics():denyAnalytics();
   closeAll();
 }
@@ -66,12 +68,22 @@ function openBanner(){
   document.getElementById('cc-consent')?.classList.add('show');
 }
 function openSettings(){
+  closeAll();
   const saved=read();
   const toggle=document.getElementById('cc-analytics');
   if(toggle)toggle.checked=!!(saved&&saved.analytics);
   document.getElementById('cc-modal')?.classList.add('show');
   document.getElementById('cc-backdrop')?.classList.add('show');
   document.getElementById('cc-modal')?.querySelector('h2')?.focus();
+}
+function dismissSettings(){
+  closeAll();
+  if(typeof read()?.analytics!=='boolean')openBanner();
+}
+function openFromLink(){
+  if(location.hash!=='#privacy-settings')return;
+  openSettings();
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }
 function build(){
   const backdrop=document.createElement('div');
@@ -92,9 +104,9 @@ function build(){
   document.getElementById('cc-reject').onclick=()=>save(false);
   document.getElementById('cc-settings').onclick=openSettings;
   document.getElementById('cc-save').onclick=()=>save(document.getElementById('cc-analytics').checked);
-  document.getElementById('cc-cancel').onclick=closeAll;
-  backdrop.onclick=closeAll;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+  document.getElementById('cc-cancel').onclick=dismissSettings;
+  backdrop.onclick=dismissSettings;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('show'))dismissSettings()});
 
   const footer=document.querySelector('footer');
   if(footer){
@@ -110,6 +122,8 @@ function build(){
   }else{
     openBanner();
   }
+  openFromLink();
+  window.addEventListener('hashchange',openFromLink);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});else build();
 })();
