@@ -1,0 +1,141 @@
+/* Full-bleed home clock on landscape desktop and TV. Mobile stays unchanged. */
+@media (min-width: 901px) and (orientation: landscape) {
+  body {
+    --home-header-height: 74px;
+    --home-card-height: clamp(88px, 8.5vh, 132px);
+    --home-card-offset: calc(var(--home-card-height) + 22px);
+  }
+  .topbar {
+    height: var(--home-header-height);
+    margin-bottom: calc(-1 * var(--home-header-height));
+    background: rgba(7, 10, 14, .78);
+    border-bottom-color: rgba(255,255,255,.11);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  body.light .topbar {
+    background: rgba(255,255,255,.86);
+    border-bottom-color: rgba(20,25,32,.13);
+  }
+  #clock.hero {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 550px;
+    max-height: none;
+    aspect-ratio: auto;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    scroll-margin-top: 0;
+  }
+  #clock .hero-media {
+    object-fit: cover;
+    object-position: center center;
+  }
+  /* A light central veil for clock contrast, and a stronger bottom fade for cards. */
+  #clock:not(.no-photo) .hero-overlay {
+    background:
+      linear-gradient(180deg, rgba(5,8,12,.30), transparent 25%, transparent 62%, rgba(5,8,12,.36) 87%, rgba(5,8,12,.70)),
+      radial-gradient(ellipse at 50% 48%, rgba(0,0,0,.24), rgba(0,0,0,.06) 66%, rgba(0,0,0,.13));
+  }
+  #clock .hero-content {
+    padding: calc(var(--home-header-height) + 54px) clamp(24px, 4vw, 72px) calc(var(--home-card-offset) + 26px);
+  }
+  #clock .clock-customizer {
+    top: calc(var(--home-header-height) + 20px);
+    right: clamp(18px, 2.4vw, 56px);
+  }
+  #clock-display {
+    font-size: min(calc(clamp(98px, 12.2vw, 440px) * var(--clock-scale, .75)), 25vh, 17vw);
+    font-size: min(calc(clamp(98px, 12.2vw, 440px) * var(--clock-scale, .75)), 25vh, 17cqw);
+    max-width: 100%;
+  }
+  #clock-display.clock-12h {
+    font-size: min(calc(clamp(98px, 12.2vw, 440px) * var(--clock-scale, .75)), 25vh, 15.5vw);
+    font-size: min(calc(clamp(98px, 12.2vw, 440px) * var(--clock-scale, .75)), 25vh, 15.5cqw);
+  }
+  #clock .date-display {
+    font-size: clamp(22px, 1.8vw, 38px);
+  }
+  #clock .timezone-display {
+    font-size: clamp(14px, .9vw, 20px);
+  }
+  /* The tiles remain real links and stay inside television safe margins. */
+  #clock + .tool-grid {
+    position: relative;
+    z-index: 5;
+    width: min(1900px, calc(100% - 48px));
+    max-width: none;
+    margin: calc(-1 * var(--home-card-offset)) auto 0;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    gap: clamp(10px, 1vw, 18px);
+  }
+  #clock + .tool-grid .tool-card {
+    min-height: var(--home-card-height);
+    background: rgba(13,18,24,.87);
+    border-color: rgba(255,255,255,.17);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  #clock + .tool-grid .tool-card:hover,
+  #clock + .tool-grid .tool-card:focus-visible,
+  #clock + .tool-grid .tool-card.active {
+    border-color: var(--orange);
+    background: rgba(24,27,31,.94);
+  }
+  body.light #clock + .tool-grid .tool-card {
+    background: rgba(255,255,255,.90);
+    border-color: rgba(255,255,255,.42);
+  }
+  body.light #clock + .tool-grid .tool-card.active,
+  body.light #clock + .tool-grid .tool-card:hover,
+  body.light #clock + .tool-grid .tool-card:focus-visible {
+    border-color: var(--orange);
+  }
+  body.light #clock + .tool-grid .tool-card.active {
+    background: #171b20;
+  }
+  #clock + .tool-grid .tool-card strong {
+    font-size: clamp(13px, .8vw, 20px);
+  }
+  #clock + .tool-grid .tool-card small {
+    font-size: clamp(10.5px, .63vw, 15px);
+  }
+  #clock + .tool-grid .tool-icon {
+    font-size: clamp(21px, 1.2vw, 30px);
+  }
+  /* Analog metadata must never sit under the overlay cards. */
+  body.analog-mode #clock.hero {
+    height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+  }
+  body.analog-mode #clock .hero-content {
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    padding: calc(var(--home-header-height) + 66px) 26px 34px !important;
+  }
+  body.analog-mode #analog-clock {
+    width: min(52vh, 620px, 64vw);
+  }
+  body.analog-mode #clock + .tool-grid {
+    margin-top: 18px !important;
+  }
+  @media (min-width: 1100px) {
+    body { --home-header-height: 72px; }
+  }
+  @media (max-height: 680px) {
+    #clock .hero-content {
+      padding-top: calc(var(--home-header-height) + 40px);
+      padding-bottom: calc(var(--home-card-offset) + 15px);
+    }
+    #clock .hero-actions { margin-top: 14px; }
+    #clock .date-display { margin-top: 12px; }
+    #clock .eyebrow { margin-bottom: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #clock-display, #clock + .tool-grid .tool-card { transition: none; }
+  }
+}
