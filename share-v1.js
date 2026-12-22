@@ -34,11 +34,11 @@ const localeCopy={"de":{"Share this page":"Diese Seite teilen","Share":"Teilen",
 })();
 
 
-/* Load the optional preview fullscreen controller on tool pages. Home pages
+/* Load the fullscreen controller on tool pages. Home pages
  * already load it explicitly; embedded pages are controlled by their parent. */
 (()=>{'use strict';
  if(window.top!==window)return;
- if(!(/^(?:[a-z0-9-]+\.)?cclock-3g5\.pages\.dev$/.test(location.hostname)||['127.0.0.1','localhost'].includes(location.hostname)))return;
+ if(!(/^(?:[a-z0-9-]+\.)?cclock-3g5\.pages\.dev$/.test(location.hostname)||['cclock.eu','www.cclock.eu','127.0.0.1','localhost'].includes(location.hostname)))return;
  if([...document.scripts].some(s=>s.src&&new URL(s.src).pathname==='/fullscreen-app-v1.js'))return;
  const script=document.createElement('script');
  script.src='/fullscreen-app-v1.js';script.async=true;document.head.appendChild(script);

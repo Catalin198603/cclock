@@ -124,6 +124,15 @@ function build(){
   }
   openFromLink();
   window.addEventListener('hashchange',openFromLink);
+  // A fullscreen navigation frame shares this origin with its parent.
+  // Honor changes to the saved consent in every live document immediately.
+  window.addEventListener('storage',e=>{
+    if(e.key!==KEY&&e.key!==null)return;
+    sessionChoice=null;
+    const updated=read();
+    if(updated?.analytics===true)loadAnalytics();else denyAnalytics();
+    if(typeof updated?.analytics==='boolean')closeAll();else openBanner();
+  });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});else build();
 })();

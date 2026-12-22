@@ -1,5 +1,8 @@
 (()=>{'use strict';
 if(!['cclock.eu','www.cclock.eu'].includes(location.hostname))return;
+// The top-level page owns advertising. Do not initialize a second ad/CMP
+// instance inside an opt-in fullscreen navigation frame.
+if(window.top!==window&&window.frameElement?.id==='fullscreen-app-frame')return;
 window.dataLayer=window.dataLayer||[];
 window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
 if(!window.cclockConsentDefaults){
