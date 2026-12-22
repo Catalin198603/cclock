@@ -23,6 +23,16 @@ def resolve(url, href):
     p = urlsplit(urljoin(url, href))
     return p._replace(query='', fragment='').geturl(), unquote(p.fragment)
 
+# The four supporting/legal routes are intentionally outside the SEO sitemap.
+legal_routes = (
+    ('/contact', '/de/kontakt', '/es/contacto', '/fr/contact', '/pt/contato'),
+    ('/terms', '/de/nutzungsbedingungen', '/es/terminos', '/fr/conditions-utilisation', '/pt/termos'),
+    ('/impressum', '/de/impressum', '/es/aviso-legal', '/fr/mentions-legales', '/pt/aviso-legal'),
+    ('/privacy', '/de/datenschutz', '/es/privacidad', '/fr/confidentialite', '/pt/privacidade'),
+)
+scheme = 'https://cclock.eu'
+legal = {scheme + route: (scheme + variants[0], lang)
+         for variants in legal_routes for lang, route in zip(languages, variants)}
 errors = []
 def check(condition, message):
     if not condition:
@@ -51,12 +61,14 @@ for url, alternates in groups.items():
     ids = doc.xpath('//*[@id]/@id')
     check(len(ids) == len(set(ids)), f'{path}: duplicate ids')
 
-def semantic_links(url, elements):
+def semantic_links(url, elements, include_legal=False):
     result = []
     for a in elements:
         dest, fragment = resolve(url, a.get('href'))
         if dest in groups:
             result.append((groups[dest]['en'], fragment))
+        elif include_legal and dest in legal:
+            result.append((legal[dest][0], fragment))
     return result
 
 menu = [('https://cclock.eu/timer', ''),
@@ -64,11 +76,35 @@ menu = [('https://cclock.eu/timer', ''),
         ('https://cclock.eu/timer-with-music', ''),
         ('https://cclock.eu/timer', 'preset-timers'),
         ('https://cclock.eu/time-calculator', '')]
+footer = [(scheme + route, '') for route in ('/guides', '/about', '/contact', '/terms', '/impressum', '/privacy')]
+non_tool = {scheme + route for route in ('/about', '/guides', '/pomodoro-technique',
+    '/classroom-timer-guide', '/timer-stopwatch-alarm', '/study-routine',
+    '/how-online-timers-work', '/time-zone-guide')}
 for url, doc in docs.items():
     path = page_path(url)
     lang = doc.get('lang')
+    switches = doc.xpath('//details[contains(concat(" ",normalize-space(@class)," ")," locale-switch ")]')
+    check(len(switches) == 1, f'{path}: missing or duplicate language selector')
+    if switches:
+        actual = [(a.get('hreflang'), resolve(url, a.get('href')))
+                  for a in switches[0].xpath('.//a[@href]')]
+        expected = [(l, (groups[url][l], '')) for l in languages]
+        check(actual == expected, f'{path}: incorrect language selector links or order')
+    footers = doc.xpath('//footer')
+    check(len(footers) == 1 and semantic_links(url, footers[0].xpath('.//a[@href]'), True) == footer,
+          f'{path}: inconsistent footer links or order')
     for a in doc.xpath('//a[@href]'):
         dest, fragment = resolve(url, a.get('href'))
+        in_switch = bool(a.xpath('ancestor::details[contains(concat(" ",normalize-space(@class)," ")," locale-switch ")]'))
+        if not in_switch and dest in legal:
+            check(legal[dest][1] == lang and a.get('hreflang') in (None, lang),
+                  f'{path}: wrong-language legal link or hreflang {dest}')
+        if not in_switch and dest in docs:
+            check(docs[dest].get('lang') == lang, f'{path}: wrong-language navigation link {dest}')
+        if urlsplit(dest).hostname == 'cclock.eu':
+            route = unquote(urlsplit(dest).path).lstrip('/')
+            candidates = [root / route, root / (route + '.html'), root / route / 'index.html']
+            check(any(x.is_file() for x in candidates), f'{path}: missing local link target {dest}')
         if dest in docs:
             target = docs[dest]
             if fragment:
@@ -76,6 +112,7 @@ for url, doc in docs.items():
             if a.xpath('ancestor::main') and not a.get('hreflang'):
                 check(target.get('lang') == lang, f'{path}: wrong-language link {dest}')
     panels = doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," timer-options ")]')
+    check(bool(panels) == (groups[url]['en'] not in non_tool), f'{path}: missing or unexpected timer menu')
     if panels:
         check(len(panels) == 1 and semantic_links(url, panels[0].xpath('./a[@href]')) == menu,
               f'{path}: menu order or duplicate links')
@@ -95,6 +132,11 @@ for url, doc in docs.items():
         if other not in docs:
             errors.append(f'{url}: missing {lang} page')
             continue
+        for region in ('//header//a[@href]', '//nav//a[@href]'):
+            def nav_links(d):
+                return [a for a in d.xpath(region) if not a.xpath('ancestor::details[contains(concat(" ",normalize-space(@class)," ")," locale-switch ")]')]
+            check(semantic_links(url, nav_links(doc), True) == semantic_links(other, nav_links(docs[other]), True),
+                  f'{other}: navigation links or order differ from EN')
         check(structure(doc) == structure(docs[other]), f'{other}: content structure differs from EN')
         check(semantic_links(url, doc.xpath('//main//a[@href]')) ==
               semantic_links(other, docs[other].xpath('//main//a[@href]')),
@@ -102,4 +144,4 @@ for url, doc in docs.items():
 if errors:
     print('\n'.join(errors), file=sys.stderr)
     sys.exit(1)
-print(f'PASS: {len(docs)} pages, {sum(d.get("lang") == "en" for d in docs.values())} page groups; metadata, structure, internal links and dropdowns match.')
+print(f'PASS: {len(docs)} pages, {sum(d.get("lang") == "en" for d in docs.values())} page groups; metadata, structure, internal links, language selectors, navigation, footers and dropdowns match.')
