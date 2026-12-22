@@ -1,0 +1,20 @@
+.cc-guide-lab{box-sizing:border-box;margin:24px 0;padding:clamp(16px,3vw,26px);border:1px solid var(--line,#8885);background:var(--panel,transparent);border-radius:16px;scroll-margin-top:100px;min-width:0;overflow-wrap:anywhere}
+.cc-guide-lab h2{margin-top:0;font-size:clamp(1.25rem,3vw,1.5rem);line-height:1.3}
+.cc-guide-lab p{margin:10px 0;line-height:1.6}
+.cc-guide-lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.cc-guide-lab label{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:start;font-weight:600;font-size:.95rem;line-height:1.4}
+.cc-guide-lab input,.cc-guide-lab select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;border:1px solid var(--line,#8887);border-radius:8px;color:var(--text,inherit);background:var(--bg,var(--panel,transparent));font:inherit;padding:8px 10px}
+.cc-guide-lab input:focus-visible,.cc-guide-lab select:focus-visible,.cc-guide-lab button:focus-visible{outline:2px solid var(--orange,#ff922f);outline-offset:3px}
+.cc-guide-lab-results{display:grid;gap:0;border-top:1px solid var(--line,#8885);margin:14px 0}
+.cc-guide-lab-results>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line,#8885)}
+.cc-guide-lab-results dt{font-size:.93rem;min-width:0}
+.cc-guide-lab-results dd{margin:0;text-align:end;font-weight:700;font-variant-numeric:tabular-nums;min-width:0}
+.cc-guide-lab [hidden]{display:none!important}
+.cc-guide-lab-error{font-weight:600}
+.cc-guide-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.cc-guide-lab button{min-height:44px;padding:10px 16px;border:1px solid var(--line,#8885);border-radius:10px;background:var(--bg,#222);color:var(--text,#eee);font:inherit;font-weight:650;cursor:pointer}
+.cc-guide-lab button:first-child{background:var(--orange,#ff922f);color:#171717;border-color:transparent}
+.cc-guide-lab button:disabled{opacity:.5;cursor:default}
+.cc-guide-counter{font-variant-numeric:tabular-nums;font-weight:700;font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.2}
+.cc-guide-lab .guide-cta{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin:8px 0}
+@media(max-width:480px){.cc-guide-lab{padding:14px}.cc-guide-lab-grid{grid-template-columns:minmax(0,1fr);gap:10px}.cc-guide-lab-results>div{flex-wrap:wrap}}

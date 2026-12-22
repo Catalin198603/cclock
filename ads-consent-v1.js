@@ -19,7 +19,7 @@ function addLink(){
  p.style.textAlign='center';
  const link=document.createElement('button');
  link.type='button';
- link.textContent=({de:'Datenschutzeinstellungen für Werbung',es:'Configuración de privacidad publicitaria'}[document.documentElement.lang]||'Advertising privacy settings');
+ link.textContent=({de:'Datenschutzeinstellungen für Werbung',es:'Configuración de privacidad publicitaria',fr:'Paramètres de confidentialité publicitaire',pt:'Configurações de privacidade de anúncios'}[document.documentElement.lang]||'Advertising privacy settings');
  link.style.cssText='font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px';
  link.hidden=true;
  link.onclick=()=>{if(typeof window.googlefc.showRevocationMessage==='function')window.googlefc.showRevocationMessage();};
@@ -28,3 +28,4 @@ function addLink(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addLink,{once:true});else addLink();
 })();
+

@@ -1,0 +1,33 @@
+.cc-quality {
+  box-sizing: border-box;
+  width: min(100%, 850px);
+  margin: 28px auto;
+  padding: clamp(16px, 3vw, 26px);
+  text-align: start;
+  border: 1px solid var(--line, #8885);
+  background: var(--panel, transparent);
+  border-radius: 16px;
+  color: var(--text, inherit);
+  overflow-wrap: anywhere;
+}
+.cc-quality h2 { margin: 0 0 16px; font-size: clamp(1.25rem, 3vw, 1.65rem); line-height: 1.3; }
+.cc-quality h3 { margin: 20px 0 6px; font-size: 1.08rem; line-height: 1.4; }
+.cc-quality p { margin: 0 0 10px; font-size: 1rem; line-height: 1.65; }
+.cc-quality p:last-child { margin-bottom: 0; }
+.cc-laps { margin: 14px auto 28px; }
+.cc-lap-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cc-lap-actions button { min-height: 44px; max-width: 100%; white-space: normal; }
+.cc-lap-actions button:disabled { opacity: .48; cursor: default; }
+.cc-lap-scroll { overflow-x: auto; max-width: 100%; }
+.cc-laps table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.cc-laps table[hidden] { display: none; }
+.cc-laps th, .cc-laps td { padding: 8px 6px; border-bottom: 1px solid var(--line, #8885); text-align: start; }
+.cc-laps td { white-space: nowrap; }
+.cc-laps #cc-lap-status { margin-top: 10px; }
+@media (max-width: 480px) {
+  .cc-quality { margin-block: 18px; padding: 14px; }
+  .cc-laps th, .cc-laps td { padding-inline: 4px; font-size: .78rem; }
+  .cc-lap-actions button { flex: 1 1 120px; }
+}
+
+.cc-lap-scroll { max-height: 340px; overflow-y: auto; }

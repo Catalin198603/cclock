@@ -12,4 +12,72 @@ function silence(){for(const tone of tones){try{tone.stop()}catch(e){}}tones=[]}
 function ring(){silence();if(!soundOn||!audio||audio.state!=='running')return;try{const now=audio.currentTime;for(let i=0;i<6;i++){const t=now+i*.45,o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=i%2?660:880;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(audio.destination);o.onended=()=>{o.disconnect();g.disconnect();tones=tones.filter(x=>x!==o)};tones.push(o);o.start(t);o.stop(t+.3)}}catch(e){silence()}}
 soundButton.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem(soundKey,soundOn?'on':'off')}catch(e){}soundLabel();if(soundOn)unlock();else silence()};
 
-const read=()=>((Math.max(0,Math.floor(+h.value||0))*3600+Math.min(59,Math.max(0,Math.floor(+m.value||0)))*60+Math.min(59,Math.max(0,Math.floor(+s.value||0))))*1000);const initial=read();let total=initial,end=0,int=null,paused=false;function show(){const ms=Math.max(0,Math.floor(total));d.textContent=[Math.floor(ms/3600000),Math.floor(ms%3600000/60000),Math.floor(ms%60000/1000)].map(v=>String(v).padStart(2,'0')).join(':')+'.'+String(ms%1000).padStart(3,'0')}function stop(){clearInterval(int);int=null;paused=false;start.textContent=tr("Start")}function set(ms){silence();stop();total=ms;h.value=Math.floor(ms/3600000);m.value=Math.floor(ms%3600000/60000);s.value=Math.floor(ms%60000/1000);show()}function tick(){total=Math.max(0,end-performance.now());show();if(total<=0){stop();ring()}}start.onclick=()=>{silence();unlock();if(int!==null){total=Math.max(0,end-performance.now());stop();paused=total>0;if(!paused)ring();start.textContent=paused?tr("Continue"):tr("Start");show();return}if(!paused)total=read();if(total>0){paused=false;end=performance.now()+total;int=setInterval(tick,16);start.textContent=tr("Pause");show()}};reset.onclick=()=>set(initial);[h,m,s].forEach(el=>el.addEventListener('input',()=>{silence();stop();total=read();show()}));document.querySelectorAll('.seo-tool [data-min]').forEach(b=>b.onclick=()=>set(+b.dataset.min*60000));function sync(){const active=document.fullscreenElement===tool||tool.classList.contains('preset-expanded');full.textContent=active?tr("Exit fullscreen"):tr("⛶ Fullscreen");full.setAttribute('aria-pressed',String(active))}full.onclick=async()=>{if(document.fullscreenElement===tool){await document.exitFullscreen();return}if(tool.classList.contains('preset-expanded')){tool.classList.remove('preset-expanded');sync();return}try{if(!tool.requestFullscreen)throw Error();await tool.requestFullscreen()}catch(e){tool.classList.add('preset-expanded')}sync()};document.addEventListener('fullscreenchange',sync);document.addEventListener('keydown',e=>{if(e.key==='Escape'){tool.classList.remove('preset-expanded');sync()}});set(initial);sync()})();
+// The existing countdown is extended with a finite, optional series of rounds.
+const roundsInput = document.getElementById('preset-rounds');
+const planStatus = document.getElementById('preset-round-status');
+const planTotal = document.getElementById('preset-round-total');
+const progress = document.getElementById('preset-round-progress');
+const planAction = document.getElementById('preset-load-plan');
+const clampInt=(value,max)=>Math.min(max,Math.max(0,Math.floor(Number(value)||0)));
+const read=()=>((clampInt(h.value,9999)*3600+clampInt(m.value,59)*60+clampInt(s.value,59))*1000);
+const initial=read();
+const selectedRounds=()=>Math.max(1,clampInt(roundsInput?.value||1,10));
+let duration=initial,total=initial,end=0,int=null,paused=false,completed=0,rounds=selectedRounds(),finished=false;
+const fmt=(ms,millis=true)=>{
+  const n=Math.max(0,Math.floor(ms));
+  const result=[Math.floor(n/3600000),Math.floor(n%3600000/60000),Math.floor(n%60000/1000)].map(v=>String(v).padStart(2,'0')).join(':');
+  return result+(millis?'.'+String(n%1000).padStart(3,'0'):'');
+};
+function setText(el,text){if(el&&el.textContent!==text)el.textContent=text}
+function show(){
+  d.textContent=fmt(total);
+  const overall=finished?0:Math.max(0,total+(rounds-completed-1)*duration);
+  if(progress)progress.value=duration>0?Math.max(0,Math.min(100,100*(1-overall/(duration*rounds)))):0;
+  if(planStatus)setText(planStatus,finished?planStatus.dataset.finished:planStatus.dataset.round.replace('{current}',String(Math.min(completed+1,rounds))).replace('{count}',String(rounds)));
+  if(planTotal)setText(planTotal,planTotal.dataset.remaining.replace('{time}',fmt(Math.ceil(overall/1000)*1000,false)));
+}
+function stop(){clearInterval(int);int=null;paused=false;start.textContent=tr("Start");if(roundsInput)roundsInput.disabled=false;if(planAction)planAction.disabled=false;}
+function prepare(ms){silence();stop();duration=total=ms;rounds=selectedRounds();completed=0;finished=false;show()}
+function set(ms){h.value=Math.floor(ms/3600000);m.value=Math.floor(ms%3600000/60000);s.value=Math.floor(ms%60000/1000);prepare(ms)}
+function tick(){
+  const now=performance.now();
+  if(now<end){total=end-now;show();return;}
+  // If a background tab resumes late, count elapsed rounds against the original
+  // deadline and play a single signal, not a burst of missed alerts.
+  const passed=1+Math.floor((now-end)/duration);
+  const crossed=Math.min(rounds-completed,passed);
+  completed+=crossed;
+  if(completed>=rounds){total=0;finished=true;stop();show();ring();return;}
+  end+=crossed*duration;
+  total=Math.max(0,end-now);
+  show();ring();
+}
+start.onclick=()=>{
+  silence();unlock();
+  if(int!==null){
+    tick();
+    if(finished)return;
+    clearInterval(int);int=null;paused=true;
+    silence();start.textContent=tr("Continue");show();return;
+  }
+  if(!paused){duration=total=read();rounds=selectedRounds();completed=0;finished=false;}
+  if(total>0){
+    paused=false;end=performance.now()+total;
+    if(roundsInput)roundsInput.disabled=true;if(planAction)planAction.disabled=true;
+    int=setInterval(tick,16);start.textContent=tr("Pause");show();
+  } else show();
+};
+reset.onclick=()=>{if(roundsInput)roundsInput.value='1';set(initial)};
+[h,m,s].forEach(el=>el.addEventListener('input',()=>prepare(read())));
+roundsInput?.addEventListener('change',()=>prepare(read()));
+planAction?.addEventListener('click',()=>{
+  if(int!==null||paused||!roundsInput)return;
+  const seconds=Number(planAction.dataset.seconds),count=Number(planAction.dataset.rounds);
+  if(!Number.isInteger(seconds)||seconds<=0||!Number.isInteger(count)||count<1||count>10)return;
+  roundsInput.value=String(count);
+  set(seconds*1000);
+  tool.scrollIntoView({block:'start',behavior:'auto'});
+  start.focus({preventScroll:true});
+});
+document.querySelectorAll('.seo-tool [data-min]').forEach(b=>b.onclick=()=>set(+b.dataset.min*60000));
+function sync(){const active=document.fullscreenElement===tool||tool.classList.contains('preset-expanded');full.textContent=active?tr("Exit fullscreen"):tr("⛶ Fullscreen");full.setAttribute('aria-pressed',String(active))}full.onclick=async()=>{if(document.fullscreenElement===tool){await document.exitFullscreen();return}if(tool.classList.contains('preset-expanded')){tool.classList.remove('preset-expanded');sync();return}try{if(!tool.requestFullscreen)throw Error();await tool.requestFullscreen()}catch(e){tool.classList.add('preset-expanded')}sync()};document.addEventListener('fullscreenchange',sync);document.addEventListener('keydown',e=>{if(e.key==='Escape'){tool.classList.remove('preset-expanded');sync()}});set(initial);sync()})();
