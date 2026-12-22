@@ -2,16 +2,23 @@
 @media (min-width: 901px) and (orientation: landscape) {
   body {
     --home-header-height: 74px;
+    /* One shared safe-area inset for header, appearance controls and tool tiles. */
+    --home-edge: clamp(24px, 2.4vw, 56px);
     --home-card-height: clamp(88px, 8.5vh, 132px);
     --home-card-offset: calc(var(--home-card-height) + 22px);
   }
   .topbar {
     height: var(--home-header-height);
+    padding-inline: var(--home-edge);
     margin-bottom: calc(-1 * var(--home-header-height));
     background: rgba(7, 10, 14, .78);
     border-bottom-color: rgba(255,255,255,.11);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
+  }
+  /* The primary nav is hidden at this breakpoint; keep actions on the right. */
+  @media (max-width: 1250px) {
+    .topbar .top-actions { margin-inline-start: auto; }
   }
   body.light .topbar {
     background: rgba(255,255,255,.86);
@@ -45,7 +52,7 @@
   }
   #clock .clock-customizer {
     top: calc(var(--home-header-height) + 20px);
-    right: clamp(18px, 2.4vw, 56px);
+    right: var(--home-edge);
   }
   #clock-display {
     font-size: min(calc(clamp(98px, 12.2vw, 440px) * var(--clock-scale, .75)), 25vh, 17vw);
@@ -71,7 +78,7 @@
   #clock + .tool-grid {
     position: relative;
     z-index: 5;
-    width: min(1900px, calc(100% - 48px));
+    width: calc(100% - 2 * var(--home-edge));
     max-width: none;
     margin: calc(-1 * var(--home-card-offset)) auto 0;
     grid-template-columns: repeat(6,minmax(0,1fr));
